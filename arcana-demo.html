@@ -214,6 +214,78 @@ main{
 
 .legend{margin-top:12px; font-size:12.5px; line-height:2; color:#a9a08e}
 .legend b{color:var(--ink); font-weight:600}
+
+/* ===== 题集 ===== */
+[hidden]{display:none!important}
+header .mode{
+  font-family:inherit; font-size:13px; letter-spacing:.06em; cursor:pointer;
+  padding:7px 14px; border-radius:999px; transition:.2s;
+  background:rgba(105,213,230,.10); color:#8fd8e3; border:1px solid rgba(105,213,230,.32);
+}
+header .mode:hover{background:rgba(105,213,230,.18); color:#c8f2f7}
+header .mode[aria-selected="true"]{
+  background:linear-gradient(180deg,#a5eaf4,#69d5e6); color:#07222a;
+  border-color:transparent; box-shadow:0 0 22px rgba(105,213,230,.32);
+}
+
+.quiz{display:block; max-width:760px; margin:0 auto; padding:26px 22px 70px}
+.quiz .qhead .k{letter-spacing:.32em; font-size:10.5px; color:var(--dim)}
+.quiz .qhead h1{font-size:30px; margin:10px 0 8px; letter-spacing:.05em; font-weight:600}
+.quiz .qhead p{color:#a9a08e; font-size:13px; line-height:1.95; margin:0}
+.quiz .qbar{
+  display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin-top:16px; padding:9px 14px; border-radius:10px;
+  border:1px solid rgba(105,213,230,.20); background:rgba(105,213,230,.05);
+  font-size:12.5px; color:#9fb9bf;
+}
+.quiz .q{
+  margin-top:16px; padding:18px 18px 14px; border-radius:14px;
+  border:1px solid rgba(217,164,65,.18);
+  background:linear-gradient(160deg, rgba(28,25,20,.86), rgba(16,15,13,.86));
+}
+.quiz .qh{display:flex; align-items:baseline; gap:10px}
+.quiz .qi{
+  flex:none; font-size:12px; color:var(--gold); border:1px solid rgba(217,164,65,.40);
+  border-radius:6px; padding:1px 7px; line-height:1.6;
+}
+.quiz .qh h3{margin:0; font-size:15.5px; font-weight:600; line-height:1.75; flex:1}
+.quiz .qd{flex:none; color:var(--gold); font-size:11px; letter-spacing:.12em}
+.quiz .qs{color:#8b8071; font-size:12px; margin:8px 0 0}
+.quiz .opts{display:grid; gap:8px; margin-top:12px}
+.quiz .opt{
+  font-family:inherit; text-align:left; font-size:13.5px; line-height:1.7;
+  color:#cfc4ad; background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.09); border-radius:10px;
+  padding:9px 13px; cursor:pointer; transition:.18s;
+}
+.quiz .opt:hover{border-color:rgba(217,164,65,.45); color:var(--ink)}
+.quiz .opt.right{border-color:rgba(122,192,140,.70); background:rgba(122,192,140,.10); color:#cfe8d6}
+.quiz .opt.wrong{
+  border-color:rgba(226,96,92,.65); background:rgba(226,96,92,.08); color:#f0b9b6;
+  animation:qshake .34s;
+}
+@keyframes qshake{
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)}
+  50%{transform:translateX(4px)} 75%{transform:translateX(-2px)}
+}
+.quiz .ans{
+  display:none; margin-top:14px; padding-top:12px;
+  border-top:1px dashed rgba(217,164,65,.22);
+  font-size:13px; line-height:1.95; color:#b8ad97;
+}
+.quiz .ans.show{display:block}
+.quiz .ans b{display:block; color:var(--gold2); font-size:11px; letter-spacing:.18em; margin:0 0 9px}
+.quiz .ans pre{
+  margin:0 0 10px; padding:10px 12px; border-radius:0 8px 8px 0;
+  border-left:2px solid rgba(217,164,65,.45); background:rgba(0,0,0,.28);
+  font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.85;
+  color:#dfd3b6; white-space:pre; overflow-x:auto;
+}
+.quiz .qtail{
+  margin-top:22px; padding:16px 18px; border-radius:12px;
+  border:1px dashed rgba(217,164,65,.28); background:rgba(217,164,65,.04);
+  color:var(--gold2); font-size:13px; letter-spacing:.04em; text-align:center;
+}
 </style>
 </head>
 <body>
@@ -225,9 +297,10 @@ main{
     <button role="tab" aria-selected="false" data-scene="eq">命题阵 · 1+1=2</button>
     <button role="tab" aria-selected="false" data-scene="dead">死阵 · 0+n=n</button>
   </nav>
+  <button class="mode" id="btnQuiz" aria-selected="false">题 集 · 自然数</button>
 </header>
 
-<main>
+<main id="forge">
   <!-- ===== 阵台 ===== -->
   <section class="stage" id="stage">
     <svg class="rings" viewBox="0 0 600 600" aria-hidden="true">
@@ -290,6 +363,118 @@ main{
       <span><b>孔</b> = 空着的位置（虚线）</span>
     </div>
   </aside>
+</main>
+
+<!-- ===== 题集 ===== -->
+<main class="quiz" id="quizView" hidden>
+  <div class="qhead">
+    <div class="k">题 集 · 第 一 卷</div>
+    <h1>什么是自然数</h1>
+    <p>六题。每题先给学徒的说法，答对了才开阵上的原文。答错不掉血，只是这张阵没成。</p>
+    <div class="qbar"><span id="qScore">已破 0 / 6</span><span>点选项即验</span></div>
+  </div>
+
+  <article class="q" data-a="1">
+    <div class="qh"><span class="qi">一</span><h3>自然数不是数出来的吗？数出来的东西，总得刻在石头上吧。</h3><span class="qd">★</span></div>
+    <p class="qs">—— 某学徒第一次描 Nat 时的原话</p>
+    <div class="opts">
+      <button class="opt" data-i="0">A · 一把尺子，上面刻着 0、1、2、3，一路刻到头</button>
+      <button class="opt" data-i="1">B · 一个只有两个口子的类型：一个是「零」，另一个是「再来一个」</button>
+      <button class="opt" data-i="2">C · 一段会自己长大的咒文</button>
+      <button class="opt" data-i="3">D · 必须先立一条公理，否则它不存在</button>
+    </div>
+    <div class="ans">
+      <b>阵 上 原 文</b>
+      <pre>inductive Nat : Type
+  | zero : Nat
+  | succ : Nat → Nat</pre>
+      <span>这两个口子叫<b>构造子</b>。判据只有一条：任何 Nat 的值，都必须从 zero 出发、有限次 succ 得到。没有第三个口子，所以没有 3.5，也没有 −1。<br><b>记法：自然数不是刻出来的，是两个口子叠出来的。</b></span>
+    </div>
+  </article>
+
+  <article class="q" data-a="1">
+    <div class="qh"><span class="qi">二</span><h3>那 3 在阵里是哪个形状？</h3><span class="qd">★</span></div>
+    <div class="opts">
+      <button class="opt" data-i="0">A · 一个就叫「3」的原子，阵不看它的内部</button>
+      <button class="opt" data-i="1">B · succ (succ (succ zero)) —— 三层套娃</button>
+      <button class="opt" data-i="2">C · zero + 3，先摆零再加三</button>
+      <button class="opt" data-i="3">D · 得先证明 3 存在，才能画</button>
+    </div>
+    <div class="ans">
+      <b>阵 上 原 文</b>
+      <pre>#eval Nat.succ 2          -- 3
+example : (3 : Nat) = Nat.succ (Nat.succ (Nat.succ 0)) := rfl</pre>
+      <span>rfl 一眼就过，说明两边是同一个东西，只是写法不同——一层套娃展开就是 3。阵不喜欢「原子数字」，只认套娃。</span>
+    </div>
+  </article>
+
+  <article class="q" data-a="2">
+    <div class="qh"><span class="qi">三</span><h3>Nat 里到底有多少个数？</h3><span class="qd">★★</span></div>
+    <div class="opts">
+      <button class="opt" data-i="0">A · 有限多个，内存多大就多少个</button>
+      <button class="opt" data-i="1">B · 恰好一个</button>
+      <button class="opt" data-i="2">C · 无穷多个，但每一个都能在有限步内写出来</button>
+      <button class="opt" data-i="3">D · 无穷多个，而且有些永远写不出来</button>
+    </div>
+    <div class="ans">
+      <b>看 法</b>
+      <span>succ 可以一直套下去，所以元素无穷多；但每个元素按定义就是有限层，所以每个都能写、都能验。这条决定了：<b>可以枚举，不能穷举</b>。阵上的校验永远是一处一处过，没有「一次看完全部」的咒。</span>
+    </div>
+  </article>
+
+  <article class="q" data-a="1">
+    <div class="qh"><span class="qi">四</span><h3>n + 0 = n 一验就成，0 + n = n 为什么裂？</h3><span class="qd">★★</span></div>
+    <p class="qs">—— 就是演示里那张死阵</p>
+    <div class="opts">
+      <button class="opt" data-i="0">A · Lean 的加法写坏了</button>
+      <button class="opt" data-i="1">B · 加法的递归挂在第二个参数上，n 未知时 0 + n 展不开，只能停在原地等</button>
+      <button class="opt" data-i="2">C · 因为 n 是孔，孔不许当符文</button>
+      <button class="opt" data-i="3">D · 因为缺了一条誓约</button>
+    </div>
+    <div class="ans">
+      <b>阵 上 原 文</b>
+      <pre>type mismatch
+  rfl
+has type
+  0 + n = 0 + n : Prop
+but is expected to have type
+  0 + n = n : Prop</pre>
+      <span>加法定义是 n + 0 = n、n + succ m = succ (n + m)，递归走第二个参数。所以 n + 0 一步归约成 n；0 + n 在 n 未知时无从展开——它「等」，而阵不等。<b>在魔法世界里，等就是未成之咒。</b></span>
+    </div>
+  </article>
+
+  <article class="q" data-a="1">
+    <div class="qh"><span class="qi">五</span><h3>在阵上，(5 : Nat) - 7 等于几？</h3><span class="qd">★★★</span></div>
+    <div class="opts">
+      <button class="opt" data-i="0">A · −2</button>
+      <button class="opt" data-i="1">B · 0</button>
+      <button class="opt" data-i="2">C · 直接报错，减法不合法</button>
+      <button class="opt" data-i="3">D · 7</button>
+    </div>
+    <div class="ans">
+      <b>阵 上 原 文</b>
+      <pre>#eval (5 : Nat) - 7     -- 0</pre>
+      <span>Nat 的减法截断在 0：减到零就停，不欠账。所以自然数里的减法<b>不闭合</b>，倒着做会丢掉信息。<br><b>设定后果</b>：世界里没有「回拨」，要么扣到零就止、要么干脆不许施——这是先偿律的一条影子。</span>
+    </div>
+  </article>
+
+  <article class="q" data-a="3">
+    <div class="qh"><span class="qi">六</span><h3>只把「两个口子」当天条，下列哪一条推不出来？</h3><span class="qd">★★★</span></div>
+    <div class="opts">
+      <button class="opt" data-i="0">A · 每个自然数都能在有限步内写出来</button>
+      <button class="opt" data-i="1">B · 数学归纳法成立：证 0 的情形，再证 n 推得 n+1 的情形，就证了全部</button>
+      <button class="opt" data-i="2">C · 不存在最大的自然数</button>
+      <button class="opt" data-i="3">D · 减法一定可以倒着做，5 − 7 = −2</button>
+    </div>
+    <div class="ans">
+      <b>看 法</b>
+      <span>前三条都是「两个口子」直接给的：A 由构造子定义，B 由归纳原理，C 由 succ 永远还能再套一层。D 要多一个口子——负数——天条里没有它，所以 5 − 7 只能截断成 0。<br><b>记法：天条里没写的，阵不会替你补。</b></span>
+    </div>
+  </article>
+
+  <div class="qtail">
+    一 句 记 法 ： 自 然 数 是 两 个 口 子 叠 出 来 的 ， 减 法 在 这 里 会 截 断 。
+  </div>
 </main>
 
 <script>
@@ -561,6 +746,7 @@ document.getElementById("tabs").addEventListener("click", (e) => {
   document.querySelectorAll("#tabs button").forEach((x) =>
     x.setAttribute("aria-selected", String(x === b))
   );
+  if (btnQuiz.getAttribute("aria-selected") === "true") showQuiz(false);
   render(b.dataset.scene);
 });
 
@@ -569,6 +755,51 @@ document.getElementById("btnReset").addEventListener("click", () => {
   if (busy) return;
   render(current);
 });
+
+/* ================= 题集 ================= */
+const quizView = document.getElementById("quizView");
+const forgeView = document.getElementById("forge");
+const btnQuiz = document.getElementById("btnQuiz");
+const qScore = document.getElementById("qScore");
+let solved = 0;
+
+document.querySelectorAll("#quizView .q").forEach((q) => {
+  const a = Number(q.dataset.a);
+  const opts = Array.from(q.querySelectorAll(".opt"));
+  const ans = q.querySelector(".ans");
+  opts.forEach((o) => {
+    o.addEventListener("click", () => {
+      const i = Number(o.dataset.i);
+      if (i === a) {
+        if (!q.classList.contains("done")) {
+          q.classList.add("done");
+          solved += 1;
+          qScore.textContent = "已破 " + solved + " / 6";
+        }
+        opts.forEach((x) => x.classList.remove("wrong"));
+        o.classList.add("right");
+        ans.classList.add("show");
+      } else {
+        o.classList.add("wrong");
+        setTimeout(() => o.classList.remove("wrong"), 520);
+      }
+    });
+  });
+});
+
+function showQuiz(on) {
+  btnQuiz.setAttribute("aria-selected", String(on));
+  forgeView.hidden = on;
+  quizView.hidden = !on;
+  if (on) {
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", "false"));
+    window.scrollTo({ top: 0 });
+  } else {
+    const t = document.querySelector('#tabs button[data-scene="' + current + '"]');
+    if (t) t.setAttribute("aria-selected", "true");
+  }
+}
+btnQuiz.addEventListener("click", () => showQuiz(btnQuiz.getAttribute("aria-selected") !== "true"));
 
 render("add");
 </script>
