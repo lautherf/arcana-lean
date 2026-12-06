@@ -1,11 +1,15 @@
-id,term,namespace,definition,strength,source
-TM-01,kernel,al.core,"只做类型检查、不含数学内容的极小可信核心；Lean 4 内核为数千行，是全链唯一必须无条件相信的部分",B,E-01
-TM-02,signature,al.core,"一条咒语的完整说明：入（参数）、誓约（h : P）、保证（对返回值成立的命题），三段缺一即不完整",B,E-01
-TM-03,elaborator,al.core,"把表层语法翻译成内核可验的项，并补隐式参数、生成证明义务",B,E-01
-TM-04,implicit,al.core,"施法者未写出、由 elaborator 自动推断的参数",B,E-01
-TM-05,誓约,al.core,"必须成立的前提，以参数身份进入签名；不成立则该项无法构造",C,
-TM-06,未圆之咒,al.core,"sorry 的俗名：证明未完成，可编译但结论不可信",C,
-TM-07,神谕,al.core,"axiom 的俗名：无证明直接宣告成立的前提",C,
-TM-08,mana,al.core,"魔力账面数字，可读可算，只用于结算与比较，不代表可花",C,
-TM-09,mana-token,al.core,"魔力凭证：一次性、不可复制、不可借支，施法前扣除",C,
-TM-10,天条,al.core,"世界 Lean 的俗名：内核加全部被承认的公理",C,
+id,term,namespace,definition,strength,source,lean
+TM-01,kernel,al.core,"只做类型检查、不含数学内容的极小可信核心；Lean 4 内核为数千行，是全链唯一必须无条件相信的部分",B,E-01,"—（不建模，它是环境）"
+TM-02,signature,al.core,"一条咒语的完整说明：入（参数）、誓约（h : P）、保证（对返回值成立的命题），三段缺一即不完整",B,E-01,Arcana.cast
+TM-03,elaborator,al.core,"把表层语法翻译成内核可验的项，并补隐式参数、生成证明义务",B,E-01,"—（阶段三）"
+TM-04,implicit,al.core,"施法者未写出、由 elaborator 自动推断的参数",B,E-01,"—（阶段三）"
+TM-05,誓约,al.core,"必须成立的前提，以参数身份进入签名；不成立则该项无法构造",C,,hMana / hRange / hSight
+TM-06,未圆之咒,al.core,"sorry 的俗名：证明未完成，可编译但结论不可信",C,,sorry
+TM-07,神谕,al.core,"axiom 的俗名：无证明直接宣告成立的前提",C,,—（阶段一未使用）
+TM-08,mana,al.core,"魔力账面数字，可读可算，只用于结算与比较，不代表可花",C,,Arcana.Mana
+TM-09,mana-token,al.core,"魔力凭证：一次性、不可复制、不可借支，施法前扣除",C,,Arcana.ManaToken
+TM-10,天条,al.core,"世界 Lean 的俗名：内核加全部被承认的公理",C,,—（不建模，它是环境）
+TM-11,咒语,al.core,"以元素为参数的招式模板；火球与冰锥共用同一骨架",C,,Arcana.Spell
+TM-12,施法者,al.core,"持魔力账面、位置与精神集中度的个体",C,,Arcana.Caster
+TM-13,拒绝理由,al.core,"施法未成立的原因，与三条誓约一一对应",C,,Arcana.CastError
+TM-14,距离,al.core,"两点间的曼哈顿距离，单位毫米；不开方以避免浮点",C,,Arcana.distMm
