@@ -218,6 +218,9 @@ main{
 /* ===== 造数阵的套娃环 ===== */
 .rings.natsvg .ring{opacity:.3}
 .natring{fill:none; stroke:rgba(217,164,65,.55)}
+.natrune{fill:rgba(9,12,20,.94); stroke:rgba(217,164,65,.62); stroke-width:1.2}
+.natruneText{fill:#f5d99a; font-size:14px; font-family:"Spectral","Times New Roman",serif}
+.natspine{stroke:rgba(217,164,65,.30); stroke-width:1; stroke-dasharray:4 5}
 .natlab{fill:rgba(243,209,138,.66); font-size:10px; letter-spacing:.18em; font-family:"JetBrains Mono",monospace}
 </style>
 </head>
@@ -226,7 +229,7 @@ main{
 <header>
   <div class="brand"><b>魔 法 阵</b><i>一棵画成圆的语法树</i></div>
   <nav id="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-scene="nat">造数阵 · 0→3</button>
+    <button role="tab" aria-selected="true" data-scene="nat">公式阵 · 3</button>
     <button role="tab" aria-selected="false" data-scene="add2">加法阵 · 1+2</button>
     <button role="tab" aria-selected="false" data-scene="add">算式阵 · 1+1</button>
     <button role="tab" aria-selected="false" data-scene="eq">命题阵 · 1+1=2</button>
@@ -304,10 +307,10 @@ main{
 /* ================= 数据 ================= */
 const SCENES = {
   nat: {
-    name: "造数阵 · 0 → 1 → 2 → 3",
+    name: "公式阵 · S (S (S 0))",
     core: "0", coreTick: "Nat.zero",
     out: "出口纹：Nat",
-    note: "零是一个数。任何一个数，套一层 succ 就得到下一个数。数字不是刻出来的，是一层层套出来的。",
+    note: "圆里是基项 0，每往外套一圈就是一道 S。从里往外念：S (S (S 0)) —— 而 3 只是它的一个写法。",
     nodes: [],
     kind: "nat",
   },
@@ -531,36 +534,63 @@ function syncLinks() {
 }
 window.addEventListener("resize", syncLinks);
 
-/* ================= 造数阵：一层 succ 一圈 ================= */
+/* ================= 公式阵：一道 S 一圈 ================= */
 let natN = 0;
+let natClosed = false;
+const RUNE_R = (i) => 88 + i * 34;
 
 function natExpr(n) {
   let e = "0";
-  for (let i = 0; i < n; i++) e = "succ " + (i === 0 ? e : "(" + e + ")");
+  for (let i = 0; i < n; i++) e = "S " + (i === 0 ? e : "(" + e + ")");
   return e;
 }
 
+function runeAt(i) {
+  const r = RUNE_R(i);
+  const y = 300 - r;
+  const g = document.createElementNS(NS, "g");
+  const spine = document.createElementNS(NS, "line");
+  const prevTop = i === 1 ? 248 : 300 - RUNE_R(i - 1) - 11;
+  spine.setAttribute("x1", 300);
+  spine.setAttribute("y1", prevTop);
+  spine.setAttribute("x2", 300);
+  spine.setAttribute("y2", y + 11);
+  spine.setAttribute("class", "natspine");
+  g.appendChild(spine);
+  const box = document.createElementNS(NS, "rect");
+  box.setAttribute("x", 300 - 17);
+  box.setAttribute("y", y - 11);
+  box.setAttribute("width", 34);
+  box.setAttribute("height", 22);
+  box.setAttribute("rx", 6);
+  box.setAttribute("class", "natrune");
+  g.appendChild(box);
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", 300);
+  t.setAttribute("y", y + 1);
+  t.setAttribute("text-anchor", "middle");
+  t.setAttribute("dominant-baseline", "middle");
+  t.setAttribute("class", "natruneText");
+  t.textContent = "S";
+  g.appendChild(t);
+  natRing.appendChild(g);
+  return { box, g };
+}
+
 function drawNatRing(i, animate) {
-  const r = 88 + i * 34;
+  const r = RUNE_R(i);
   const c = document.createElementNS(NS, "circle");
   c.setAttribute("cx", 300);
   c.setAttribute("cy", 300);
   c.setAttribute("class", "natring");
-  c.setAttribute("stroke-width", i <= 2 ? 2 : 1.4);
-  c.setAttribute("stroke", "rgba(217,164,65," + (0.62 - (i - 1) * 0.09).toFixed(2) + ")");
-  c.setAttribute("r", animate ? 88 + (i - 1) * 34 : r);
+  c.setAttribute("stroke-width", i <= 2 ? 2 : 1.5);
+  c.setAttribute("stroke", "rgba(217,164,65," + (0.66 - (i - 1) * 0.08).toFixed(2) + ")");
+  c.setAttribute("r", animate ? RUNE_R(i - 1) : r);
   natRing.appendChild(c);
-
-  const t = document.createElementNS(NS, "text");
-  t.setAttribute("x", 300);
-  t.setAttribute("y", 300 - r + 15);
-  t.setAttribute("text-anchor", "middle");
-  t.setAttribute("class", "natlab");
-  t.textContent = "succ · " + i;
-  natRing.appendChild(t);
+  runeAt(i);
 
   if (!animate) return;
-  const from = 88 + (i - 1) * 34;
+  const from = RUNE_R(i - 1);
   const t0 = performance.now();
   (function step() {
     const k = Math.min(1, (performance.now() - t0) / 420);
@@ -577,28 +607,36 @@ function setLawText(i, txt) {
 
 function paintNat() {
   const s = SCENES.nat;
-  coreGlyph.textContent = natN;
-  coreTick.textContent = natN === 0 ? "Nat.zero" : "succ × " + natN;
-  document.getElementById("sceneNote").textContent =
-    natN === 0 ? s.note : "套娃：" + natExpr(natN) + " —— 值 " + natN + "。";
-  const btn = document.getElementById("btnCheck");
-  btn.textContent = natN >= 4 ? "封 顶" : "套 一 层";
-  btn.disabled = natN >= 4;
+  if (natClosed) {
+    coreGlyph.textContent = "3";
+    coreTick.textContent = "Nat";
+  } else {
+    coreGlyph.textContent = "0";
+    coreTick.textContent = "Nat.zero";
+  }
+  document.getElementById("sceneNote").textContent = natClosed
+    ? "收式：三层 S 裹着 0，Lean 把整串动作算完，只还你一个 3。"
+    : natN === 0
+      ? s.note
+      : "从里往外念：" + natExpr(natN) + "。还没算完，它仍是动作。";
 
-  setLawText(0, "零是唯一的起点");
-  setLawText(1, "succ 只吃一个 Nat");
-  setLawText(2, "每一层都数得完");
+  const btn = document.getElementById("btnCheck");
+  btn.textContent = natClosed ? "已 收 式" : natN >= 3 ? "收 式" : "加 一 道 S";
+  btn.disabled = natClosed;
+
+  setLawText(0, "圆里是基项 0");
+  setLawText(1, "一圈一道 S");
+  setLawText(2, "从里往外念");
   ["lawHole", "lawMark", "lawOrder"].forEach((id) => {
     document.getElementById(id).className = "law on";
   });
 
-  verdict.className = "verdict" + (natN ? " ok show" : "");
-  verdict.textContent =
-    natN === 0 ? "" : natN >= 4 ? "四层封顶 · succ 还能再套" : "第 " + natN + " 层 · 值 " + natN;
+  verdict.className = "verdict" + (natClosed || natN ? " ok show" : "");
+  verdict.textContent = natClosed ? "阵 成 · 3" : natN ? "值 " + natN : "";
 }
 
 function renderNat(reset) {
-  if (reset) natN = 0;
+  if (reset) { natN = 0; natClosed = false; }
   busy = false;
   const s = SCENES.nat;
   document.getElementById("sceneName").textContent = s.name;
@@ -620,14 +658,18 @@ function renderNat(reset) {
 }
 
 function growNat() {
-  if (busy || natN >= 4) return;
+  if (busy || natClosed) return;
   busy = true;
-  natN += 1;
-  drawNatRing(natN, true);
+  if (natN < 3) {
+    natN += 1;
+    drawNatRing(natN, true);
+  } else {
+    natClosed = true;
+  }
+  paintNat();
   coreEl.classList.remove("win");
   void coreEl.offsetWidth;
   coreEl.classList.add("win");
-  paintNat();
   setTimeout(() => {
     coreEl.classList.remove("win");
     busy = false;
