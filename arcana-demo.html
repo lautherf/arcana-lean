@@ -227,6 +227,7 @@ main{
   <div class="brand"><b>魔 法 阵</b><i>一棵画成圆的语法树</i></div>
   <nav id="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-scene="nat">造数阵 · 0→3</button>
+    <button role="tab" aria-selected="false" data-scene="add2">加法阵 · 1+2</button>
     <button role="tab" aria-selected="false" data-scene="add">算式阵 · 1+1</button>
     <button role="tab" aria-selected="false" data-scene="eq">命题阵 · 1+1=2</button>
     <button role="tab" aria-selected="false" data-scene="dead">死阵 · 0+n=n</button>
@@ -309,6 +310,14 @@ const SCENES = {
     note: "零是一个数。任何一个数，套一层 succ 就得到下一个数。数字不是刻出来的，是一层层套出来的。",
     nodes: [],
     kind: "nat",
+  },
+  add2: {
+    name: "加法阵 · 1 + 2",
+    core: "1 + 2", coreTick: "Nat.add",
+    out: "出口纹：Nat",
+    note: "加法是定义在第二个参数上的：n + succ m = succ (n + m)。所以 2 得一层层剥。",
+    nodes: [],
+    kind: "add2",
   },
   add: {
     name: "算式阵 · 1 + 1",
@@ -420,6 +429,10 @@ function render(key) {
   busy = false;
   if (key === "nat") {
     renderNat(true);
+    return;
+  }
+  if (key === "add2") {
+    renderAdd(true);
     return;
   }
   const s = SCENES[key];
@@ -621,9 +634,85 @@ function growNat() {
   }, 380);
 }
 
+/* ================= 加法阵：一层层剥 succ ================= */
+let addS = 0;
+const ADD_STEPS = [
+  {
+    core: "1 + 2", n: 0, tick: "Nat.add",
+    note: "加法定义是 n + 0 = n、n + succ m = succ (n + m)。递归挂在第二个参数上，所以 2 = succ (succ 0) 得一层层剥。",
+    verdict: "",
+  },
+  {
+    core: "1 + 1", n: 1, tick: "succ · 1",
+    note: "剥掉一层：1 + succ 1 归约成 succ (1 + 1)。剥出来的 succ 不消失，搬到阵外变成一圈。",
+    verdict: "第 1 层",
+  },
+  {
+    core: "1 + 0", n: 2, tick: "succ · 2",
+    note: "再剥一层：succ (succ (1 + 0))。第二个数到底了，露出底式 1 + 0。",
+    verdict: "第 2 层",
+  },
+  {
+    core: "1", n: 2, tick: "Nat.add 底式",
+    note: "底式报账：1 + 0 = 1。外面两圈 succ 一裹，succ (succ 1) 就是 3。",
+    verdict: "阵 成 · 3",
+  },
+];
+
+function renderAdd(reset, animateLast) {
+  if (reset) addS = 0;
+  busy = false;
+  const st = ADD_STEPS[addS];
+  document.getElementById("sceneName").textContent = SCENES.add2.name;
+  document.getElementById("sceneOut").textContent = SCENES.add2.out;
+  errBox.className = "err";
+  errBox.textContent = "";
+  ["crack1", "crack2", "crack3"].forEach((id) =>
+    document.getElementById(id).classList.remove("show")
+  );
+  nodesBox.innerHTML = "";
+  nodeEls = [];
+  linksBox.innerHTML = "";
+  linkEls = [];
+  natRing.innerHTML = "";
+  document.querySelector(".rings").classList.add("natsvg");
+  for (let i = 1; i <= st.n; i++) drawNatRing(i, !!animateLast && i === st.n);
+  coreEl.classList.remove("crack");
+  coreGlyph.textContent = st.core;
+  coreTick.textContent = st.tick;
+  document.getElementById("sceneNote").textContent = st.note;
+
+  setLawText(0, "加法只认第二个参数");
+  setLawText(1, "n + 0 = n 是底");
+  setLawText(2, "剥一层 · 阵外多一圈");
+  ["lawHole", "lawMark", "lawOrder"].forEach((id) => {
+    document.getElementById(id).className = "law on";
+  });
+
+  verdict.className = "verdict" + (st.verdict ? " ok show" : "");
+  verdict.textContent = st.verdict;
+
+  const btn = document.getElementById("btnCheck");
+  btn.textContent = addS >= 3 ? "完 成" : "展 开";
+  btn.disabled = addS >= 3;
+}
+
+function growAdd() {
+  if (busy || addS >= 3) return;
+  busy = true;
+  addS += 1;
+  renderAdd(false, true);
+  coreEl.classList.remove("win");
+  void coreEl.offsetWidth;
+  coreEl.classList.add("win");
+  setTimeout(() => coreEl.classList.remove("win"), 380);
+  busy = false;
+}
+
 /* ================= 校验 ================= */async function check() {
   if (busy) return;
   if (current === "nat") { growNat(); return; }
+  if (current === "add2") { growAdd(); return; }
   busy = true;
   const s = SCENES[current];
   const btn = document.getElementById("btnCheck");
