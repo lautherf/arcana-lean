@@ -1,0 +1,5 @@
+id,kind,citation,locator,note
+E-01,paper,arXiv:2505.07939,§Introduction,Lean 作 ITP 的定位与 Mathlib 依赖
+E-02,推演,本对话第 2 轮 表 5,T5-01 / T5-02,静默律与必然律为设定而非实测
+E-03,推演,本对话第 1 轮 Q4,魔力建模段,线性资源论证
+E-04,paper,arXiv:2505.07939,§Introduction 数字段,52 files / 193 defs / 929 lemmas
