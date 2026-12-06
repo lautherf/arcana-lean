@@ -1,3 +1,7 @@
 .lake/
 __pycache__/
 
+
+# 本地不外传
+.tmp-tool-results/
+2026-12-06.txt

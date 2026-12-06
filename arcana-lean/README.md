@@ -26,7 +26,8 @@
 
 ## 命令
 
-```powershell
+```bash
+./verify.sh     # 编译 + 跑 Demo，一条命令复核
 lake build      # 应通过，带一条 sorry 警告
 lake env lean Arcana/Demo.lean   # 直接看 #eval / #check 输出
 ```
